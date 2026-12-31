@@ -2,8 +2,30 @@
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
-const html=readFileSync(new URL('../design/NPS.html',import.meta.url),'utf8');
-const code=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+// This local fixture has a single, standalone script at the end. Reject
+// layout changes rather than trying to parse or sanitize arbitrary HTML.
+function fixtureCode(html) {
+    const text = html.replaceAll('\r\n', '\n').trimEnd();
+    const start = '\n<script>\n';
+    const end = '\n</script></body></html>';
+    const offset = text.indexOf(start);
+    if (offset < 0 || !text.endsWith(end)) throw new Error('Unexpected demo layout');
+    const folded = text.toLowerCase();
+    if (folded.split('<script').length !== 2 || folded.split('</script').length !== 2) {
+        throw new Error('Expected exactly one demo script');
+    }
+    const source = text.slice(offset + start.length, -end.length);
+    if (!source.trim()) throw new Error('Empty demo script');
+    return source;
+}
+
+const page = '<body>\n<script>\ndraw();\n</script></body></html>';
+assert.equal(fixtureCode(page.replaceAll('\n', '\r\n')), 'draw();');
+for (const malformed of [page + page, page + 'extra', page.replace('draw();', ''),
+                         page.replace('<script>', '<script async>'), page.slice(0, -4)]) {
+    assert.throws(() => fixtureCode(malformed));
+}
+const code = fixtureCode(readFileSync(new URL('../design/NPS.html',import.meta.url), 'utf8'));
 const nodes={page:{},stats:{},view:{},detail:{},nav:{}};
 let saved;
 const document={
