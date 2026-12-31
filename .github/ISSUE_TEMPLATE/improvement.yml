@@ -1,0 +1,25 @@
+name: Improvement
+description: Propose a change to monitoring, administration or documentation.
+title: "[Proposal] "
+body:
+  - type: markdown
+    attributes:
+      value: Public discussion only. Use fictitious examples and never attach logs or credentials.
+  - type: textarea
+    id: scenario
+    attributes:
+      label: What problem should the operator be able to solve?
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: How would we know the change works?
+      description: Include a synthetic acceptance example and any effect on existing workflows.
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Permissions, data and failure modes
+      description: For a new source or destination, describe minimum access, redaction and loss of connectivity.
