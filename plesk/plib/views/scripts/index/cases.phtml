@@ -1,0 +1,108 @@
+<?php
+$rules = [
+    'AUTH-01'=>$tr('Logowanie roota hasłem poza polityką', 'Root password login outside policy'),
+    'AUTH-02'=>$tr('Regularne logowania', 'Repeated login pattern'),
+    'FIM-01'=>$tr('Zmiana chronionego programu', 'Protected program changed'),
+    'PERSIST-01'=>$tr('Zmiana autostartu', 'Startup configuration changed'),
+    'NET-01'=>$tr('Wiele celów SSH', 'Multiple outbound SSH destinations'),
+    'NET-02'=>$tr('Zmiana nasłuchu', 'Listener changed'),
+    'CORR-01'=>$tr('Logowanie, zmiana programu i autostartu', 'Login, program and startup changes'),
+    'CORR-02'=>$tr('Zmieniony program i ruch SSH', 'Changed program and SSH activity'),
+    'CPU-01'=>$tr('Długotrwałe obciążenie CPU', 'Sustained CPU usage'),
+    'HEALTH-01'=>$tr('Wstrzymany zapis audytu', 'Audit logging suspended'),
+    'HEALTH-02'=>$tr('Brak kontaktu z hostem', 'Host contact lost'),
+    'HEALTH-03'=>$tr('Luka w obserwacji', 'Observation gap'),
+    'HEALTH-04'=>$tr('Mało miejsca lub inode', 'Low free space or inodes'),
+    'ADAPTER-01'=>$tr('Alert usługi', 'Service alert'),
+    'ADAPTER-02'=>$tr('Obserwacja usługi', 'Service observation'),
+];
+$unknown = $tr('Nie zweryfikowano przyczyny, sprawcy ani skuteczności działań naprawczych.', 'Cause, attribution and remediation remain unverified.');
+?>
+<section id="nps-cases" data-panel data-current>
+  <?php if ($data): ?>
+    <div class="nps-head">
+      <h3><?= $nav['cases'] ?></h3>
+      <div class="nps-filters" data-filter hidden>
+        <label><?= $tr('Waga','Severity') ?>
+          <select data-field="severity">
+            <option value=""><?= $tr('Wszystkie','All') ?></option>
+            <?php foreach ($levels as $level=>$unused): ?>
+              <option value="<?= $level ?>"><?= $states[$level] ?></option>
+            <?php endforeach ?>
+          </select>
+        </label>
+        <label><?= $tr('Stan','State') ?>
+          <select data-field="state">
+            <option value=""><?= $tr('Wszystkie','All') ?></option>
+            <?php foreach (['open','acknowledged','investigating','resolved'] as $state): ?>
+              <option value="<?= $state ?>"><?= $states[$state] ?></option>
+            <?php endforeach ?>
+          </select>
+        </label>
+        <label><?= $tr('Aplikacja lub usługa','Application or service') ?>
+          <input type="search" data-field="search" maxlength="64" autocomplete="off">
+        </label>
+      </div>
+    </div>
+    <?php if (!$cases): ?>
+      <p><?= $tr('Bieżąca projekcja nie zawiera incydentów.', 'No incidents in the current summary.') ?></p>
+    <?php else: ?>
+      <small aria-live="polite"><?= $tr('Wyniki','Results') ?> <b data-count><?= count($cases) ?></b> / <?= count($cases) ?></small>
+      <p hidden data-empty><?= $tr('Zmień filtry, aby zobaczyć inne sprawy.', 'Adjust the filters to see other incidents.') ?></p>
+    <?php endif ?>
+    <?php foreach ($cases as $index=>$case):
+        $events = $case->events;
+        usort($events, static fn($a,$b)=>$a->at <=> $b->at);
+        $sources = implode(', ', array_unique(array_column($events, 'source')));
+        $title = $rules[$case->rule] ?? $e($case->rule);
+        $report = [
+            'v'=>1, 'rule'=>$case->rule, 'severity'=>$case->severity, 'state'=>$case->state,
+            'revision'=>$case->revision, 'count'=>$case->count,
+            'observations'=>array_map(static fn($v)=>['at'=>$v->at,'rule'=>$v->rule,'kind'=>$v->kind], $events),
+            'limitations'=>$unknown,
+        ];
+    ?>
+      <details class="nps-case nps-card" data-row data-severity="<?= $case->severity ?>" data-state="<?= $case->state ?>"
+               data-search="<?= $e("$sources $case->id $case->rule $title") ?>" <?= $index === 0 ? 'open' : '' ?>>
+        <summary>
+          <span class="nps-badge <?= $case->severity ?>"><?= $states[$case->severity] ?></span>
+          <b><?= $title ?></b>
+          <small><?= $states[$case->state] ?> · <?= $e($case->id) ?> · <time><?= $utc($case->last_at) ?></time></small>
+        </summary>
+        <div class="nps-info">
+          <div>
+            <h4><?= $tr('Oś czasu i źródła','Timeline and sources') ?></h4>
+            <small><?= $e($case->rule) ?> · <?= $tr('Rewizja','Revision') ?> <?= $case->revision ?>
+              · <?= $tr('Liczba obserwacji','Observation count') ?> <?= $case->count ?>
+              · <?= $tr('Początek','First seen') ?> <?= $utc($case->first_at) ?> UTC</small>
+            <ol>
+              <?php foreach ($events as $event): ?>
+                <li>
+                  <time><?= $utc($event->at) ?></time> · <code><?= $e($event->rule) ?></code>
+                  <b><?= $rules[$event->rule] ?? $e($event->kind) ?></b>
+                  <small><?= $e($event->source) ?> · <?= $e($event->kind) ?> · <?= $e($event->id) ?></small>
+                  <?php if ($event->detail !== ''): ?><p><?= $e($event->detail) ?></p><?php endif ?>
+                </li>
+              <?php endforeach ?>
+            </ol>
+          </div>
+          <aside>
+            <h4><?= $tr('Co sprawdzić','What to check') ?></h4>
+            <p><?= match (explode('-', $case->rule)[0]) {
+                'HEALTH' => $tr('Zweryfikuj ciągłość zapisu, kolejkę, dostępne miejsce i ostatni poprawny odczyt na hoście.', 'Check recording continuity, queue depth, free space and the last valid host reading.'),
+                'AUTH' => $tr('Porównaj metodę i czas logowania z listą zgód administratora oraz dziennikiem SSH.', 'Compare login time and method with administrator approvals and the SSH log.'),
+                'NET' => $tr('Sprawdź kierunek, proces i przestrzeń sieciową. Samo połączenie nie dowodzi zalogowania.', 'Verify direction, process and network namespace. A connection alone does not establish a login.'),
+                default => $tr('Sprawdź okno prac. Porównaj stan z zaufanym wzorcem i zabezpiecz logi poza hostem.', 'Review maintenance records. Compare against a trusted baseline and preserve logs off host.'),
+            } ?></p>
+            <h4><?= $tr('Hipotezy i ograniczenia','Hypotheses and limitations') ?></h4>
+            <p><?= $unknown ?></p>
+            <p><?= $tr('Potwierdzenie odbioru w CLI nie zamyka incydentu.', 'Acknowledging in the CLI leaves the incident open.') ?></p>
+            <button type="button" class="nps-button" hidden data-report="<?= $e(json_encode($report, JSON_THROW_ON_ERROR)) ?>">
+              <?= $tr('Pobierz zredagowany raport JSON','Download redacted JSON report') ?>
+            </button>
+          </aside>
+        </div>
+      </details>
+    <?php endforeach ?>
+  <?php endif ?>
+</section>

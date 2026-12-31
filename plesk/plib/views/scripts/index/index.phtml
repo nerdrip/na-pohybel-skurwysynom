@@ -1,0 +1,123 @@
+<?php
+declare(strict_types=1);
+
+$pl = $this->npsLang === 'pl';
+$tr = static fn(string $polish, string $english): string => $pl ? $polish : $english;
+$e = static fn(string|int $v): string => htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$utc = static fn(?int $v): string => $v ? gmdate('Y-m-d H:i:s', $v) : '—';
+$snapshot = $this->npsSnapshot;
+$data = $snapshot['data'];
+$base = $e($this->npsBase);
+$nav = [
+    'cases'=>$tr('Incydenty','Incidents'), 'health'=>$tr('Czujniki','Sensors'),
+    'delivery'=>$tr('Powiadomienia','Notifications'), 'updates'=>$tr('Aktualizacje','Updates'),
+    'tools'=>$tr('Narzędzia','Tools'),
+];
+$states = [
+    'ok'=>$tr('Działa','Healthy'), 'partial'=>$tr('Częściowy','Partial'),
+    'denied'=>$tr('Brak dostępu','Access denied'), 'missing'=>$tr('Brak źródła','Missing'),
+    'unconfigured'=>$tr('Nieskonfigurowany','Not configured'), 'gap'=>$tr('Luka','Gap'),
+    'error'=>$tr('Błąd','Error'), 'stale'=>$tr('Nieaktualne','Stale'),
+    'ready'=>$tr('Gotowy','Ready'), 'pending'=>$tr('W kolejce','Pending'),
+    'hint'=>$tr('Ślad instalacji','Installation hint'), 'manual'=>$tr('Ręczna konfiguracja','Manual setup'),
+    'not_observed'=>$tr('Bez śladów','No hint observed'), 'unverified'=>$tr('Niezweryfikowane','Unverified'),
+    'active'=>$tr('Aktywny','Active'), 'inactive'=>$tr('Nieaktywny','Inactive'),
+    'unavailable'=>$tr('Niedostępny','Unavailable'), 'unknown'=>$tr('Brak danych','Unknown'),
+    'open'=>$tr('Otwarte','Open'), 'acknowledged'=>$tr('Odbiór potwierdzony','Acknowledged'),
+    'investigating'=>$tr('W analizie','Investigating'), 'resolved'=>$tr('Rozwiązane','Resolved'),
+    'critical'=>$tr('Krytyczny','Critical'), 'high'=>$tr('Wysoki','High'), 'medium'=>$tr('Średni','Medium'),
+    'low'=>$tr('Niski','Low'), 'info'=>$tr('Informacja','Info'),
+];
+$reasons = [
+    'missing'=>$tr('Nie widać pliku agenta. Sprawdź instalację i działanie usługi.', 'Agent summary missing. Check installation and service status.'),
+    'denied'=>$tr('Brak dostępu. Sprawdź konto PHP panelu, ACL i SELinux.', 'Access denied. Check the panel PHP user, ACL and SELinux.'),
+    'stale'=>$tr('Od ponad 60 s nie ma nowego sygnału agenta.', 'No fresh signal from the agent for over 60 seconds.'),
+    'incompatible'=>$tr('Niezgodna wersja danych. Wymagany schemat v1.', 'Incompatible summary. Schema v1 required.'),
+    'future'=>$tr('Zegar agenta wyprzedza panel o ponad 30 s.', 'The agent clock is over 30 seconds ahead.'),
+    'invalid'=>$tr('Dane agenta nie spełniają kontraktu v1.', 'Invalid v1 summary.'),
+    'unsafe'=>$tr('Sprawdź typ, rozmiar, właściciela i prawa pliku.', 'Check file type, size, owner and permissions.'),
+    'changed'=>$tr('Plik zmienił się podczas odczytu. Odśwież widok.', 'File changed during read. Refresh this page.'),
+];
+?>
+<link rel="stylesheet" href="<?= $base ?>nps.css">
+<script defer src="<?= $base ?>nps.js"></script>
+<div id="nps" lang="<?= $pl ? 'pl' : 'en' ?>" data-ttl="<?= (int)$snapshot['expires'] ?>">
+  <div class="nps-bar">
+    <strong>NPS</strong>
+    <nav aria-label="NPS">
+      <?php foreach ($nav as $key=>$name): ?>
+        <a href="#nps-<?= $key ?>"><?= $name ?></a>
+      <?php endforeach ?>
+    </nav>
+    <a class="nps-refresh" href="<?= $base ?>index.php"><?= $tr('Odśwież','Refresh') ?> ↻</a>
+  </div>
+  <div class="nps-head">
+    <h2><?= $tr('Bezpieczeństwo hosta','Host security') ?></h2>
+    <?php if ($snapshot['checked']): ?>
+      <small><?= $tr('Odczyt','Checked') ?> <time><?= $utc($snapshot['checked']) ?> UTC</time></small>
+    <?php endif ?>
+  </div>
+  <?php if (!$data): ?>
+    <div class="nps-notice" role="alert">
+      <h3><?= $tr('Brak aktualnych danych','No current data') ?></h3>
+      <p><?= $reasons[$snapshot['status']] ?></p>
+      <?php if ($snapshot['generated'] !== null): ?>
+        <p><?= $tr('Ostatni sygnał','Last signal') ?> <time><?= $utc($snapshot['generated']) ?> UTC</time></p>
+      <?php endif ?>
+      <p><?= $tr('Zainstaluj zweryfikowany pakiet NPS dla swojej dystrybucji. Włącz usługę nps-agent i sprawdź stan poleceniem', 'Install the verified NPS package for this distribution. Enable nps-agent and check its status with') ?>
+         <code>npsctl doctor</code>.</p>
+      <p><?= $tr('Przyznaj PHP panelu tylko przejście ścieżki i odczyt', 'Give panel PHP only path traversal and read access to') ?>
+         <code>/run/nps/plesk/summary.json</code>.</p>
+    </div>
+  <?php else:
+    $cases = $data->incidents;
+    $levels = array_flip(['critical','high','medium','low','info']);
+    usort($cases, static fn($a, $b) =>
+        [$a->state === 'resolved', $levels[$a->severity], -$a->last_at, $a->id]
+        <=> [$b->state === 'resolved', $levels[$b->severity], -$b->last_at, $b->id]);
+    $open = array_filter($cases, static fn($c)=>$c->state !== 'resolved');
+    $critical = count(array_filter($open, static fn($c)=>$c->severity === 'critical'));
+    $issues = array_filter($data->sources, static fn($s)=>$s->status !== 'ok' || !$s->last_success);
+    $pending = array_sum(array_column($data->channels, 'pending'));
+    $metrics = [
+      $tr('Otwarte w widoku','Open in view')=>count($open), $states['critical']=>$critical,
+      $tr('Źródła z odczytem','Healthy sources')=>count($data->sources) ?
+        (count($data->sources)-count($issues)).' / '.count($data->sources) : '—',
+      $tr('W kolejce wysyłki','Queued notifications')=>count($data->channels) ? $pending : '—',
+    ];
+  ?>
+    <div class="nps-notice" id="nps-expired" hidden role="alert">
+      <?= $tr('Dane wygasły. Odśwież, aby sprawdzić kontakt z agentem.', 'Summary expired. Refresh to check the agent connection.') ?>
+    </div>
+    <div data-current>
+      <p><b><?= $tr('Agent','Agent') ?> <?= $e($data->agent_version) ?></b>
+        · <?= $tr('Ostatni sygnał','Last signal') ?> <time><?= $utc($data->generated_at) ?> UTC</time>
+        · <?= $tr('Wiek danych','Age') ?> <span id="nps-age"><?= $snapshot['checked']-$data->generated_at ?></span> s
+      </p>
+      <div class="nps-stats">
+        <?php foreach ($metrics as $label=>$value): ?>
+          <div class="nps-card"><small><?= $label ?></small><strong><?= $e($value) ?></strong></div>
+        <?php endforeach ?>
+      </div>
+      <?php if (!$data->sources || $issues): ?>
+        <div class="nps-notice"><b><?= $tr('Ograniczona widoczność','Limited visibility') ?></b> ·
+          <?= $issues ? $e(implode(', ', array_column($issues,'id'))) : $tr('Brak pomiarów','No measurements') ?>
+          <a href="#nps-health"><?= $tr('Sprawdź odczyty','Check readings') ?></a>
+        </div>
+      <?php endif ?>
+      <p class="nps-hub"><?= $data->hub === 'configured' ?
+        $tr('Hub skonfigurowany. Odbiór sygnału sprawdź na Hubie.', 'Hub configured. Verify heartbeat reception on the Hub.') :
+        $tr('Niezależny nadzór nieskonfigurowany. Po zatrzymaniu serwera alarmy lokalne przestaną działać.', 'Independent monitoring is not configured. Local alerts stop if the host goes down.') ?>
+      </p>
+    </div>
+  <?php endif ?>
+
+  <?php require __DIR__ . '/cases.phtml' ?>
+  <?php require __DIR__ . '/health.phtml' ?>
+  <?php require __DIR__ . '/tools.phtml' ?>
+
+  <div class="nps-foot">
+    <span><?= $tr('Tylko odczyt','Read only') ?> · UTC · <?= $tr('Schemat','Schema') ?> v1</span>
+    <details><summary><?= $tr('O projekcie','About') ?></summary>NPS · <?= $tr('Monitor bezpieczeństwa serwera Linux','Linux server security monitor') ?></details>
+  </div>
+</div>
