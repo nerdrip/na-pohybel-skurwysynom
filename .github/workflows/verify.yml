@@ -1,0 +1,138 @@
+name: offline-verification
+
+"on":
+  push:
+    branches: [main, develop, 'feature/**', 'release/**', 'hotfix/**']
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-*'
+      - 'v[0-9]+.[0-9]+.[0-9]+\+*'
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      # SHA256SUMS covers the compiled outputs. Include the manifest and both notices.
+      VERIFIED_PATHS: |-
+        LICENSE
+        THIRD_PARTY_NOTICES.txt
+        bin/nps-agent
+        bin/npsctl
+        bin/nps-hub
+        bin/nps-update
+        dist/nps-plesk.zip
+        dist/nps-agent-0.1.0-1.x86_64.rpm
+        dist/nps-agent_0.1.0-1_amd64.deb
+        dist/nps-hub-0.1.0-1.x86_64.rpm
+        dist/nps-hub_0.1.0-1_amd64.deb
+        dist/nps-update-0.1.0-1.x86_64.rpm
+        dist/nps-update_0.1.0-1_amd64.deb
+        dist/sbom.cdx.json
+        dist/provenance.json
+        dist/SHA256SUMS
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check static UI offline
+        run: |
+          docker run --rm --network none --read-only --cap-drop=ALL \
+            --security-opt=no-new-privileges --user "$(id -u):$(id -g)" \
+            -v "$PWD:/src:ro" -w /src \
+            node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6 \
+            node tests/demo.mjs
+
+      - name: Prepare pinned Linux toolchain without a repository build context
+        run: |
+          docker build --tag nps-check:ci - <<'DOCKER'
+          FROM golang:1.27-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e
+          RUN <<'BOOTSTRAP'
+          set -eu
+          test "$(dpkg --print-architecture)" = amd64
+          test "$(go env GOVERSION)" = go1.27.5
+          cat >/tmp/nps.list <<'APT'
+          deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://snapshot.debian.org/archive/debian/20261230T000000Z/ bookworm main
+          deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg check-valid-until=no] https://snapshot.debian.org/archive/debian-security/20261230T000000Z/ bookworm-security main
+          APT
+          ci_apt() {
+            DEBIAN_FRONTEND=noninteractive apt-get -o Dir::Etc::sourcelist=/tmp/nps.list \
+              -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 "$@"
+          }
+          ci_apt update --error-on=any
+          sha256sum --strict -c - <<'SUMS'
+          77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa  /var/lib/apt/lists/snapshot.debian.org_archive_debian_20261230T000000Z_dists_bookworm_InRelease
+          c56602aad8083b9e39f59ca67a9dd6ca7cf11f06509a9526c35c3b3faeb30aa2  /var/lib/apt/lists/snapshot.debian.org_archive_debian-security_20261230T000000Z_dists_bookworm-security_InRelease
+          SUMS
+          ci_apt install -y --no-install-recommends php-cli python3 rpm dpkg-dev clang libbpf-dev libelf-dev pkg-config
+          BOOTSTRAP
+          ENV HOME=/home/nps GOPATH=/home/nps/go GOENV=off GOWORK=off GOAUTH=off GOTOOLCHAIN=local \
+              GOFLAGS="-buildvcs=false -mod=readonly" TZ=UTC LANG=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+          WORKDIR /src
+          DOCKER
+
+      - name: Fetch dependencies from locked module files only
+        run: |
+          for file in go.mod go.sum; do
+            test ! -L "$file" && test -f "$file" && test -s "$file" || exit 1
+          done
+          mkdir "$RUNNER_TEMP/nps-home"
+          docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            --user "$(id -u):$(id -g)" -v "$RUNNER_TEMP/nps-home:/home/nps" \
+            -v "$PWD/go.mod:/src/go.mod:ro" -v "$PWD/go.sum:/src/go.sum:ro" \
+            -e GOPROXY=https://proxy.golang.org nps-check:ci \
+            sh -ec 'go telemetry off && go mod download && GOPROXY=off go mod verify'
+
+      - name: Verify and reproduce binaries, packages and metadata offline
+        run: |
+          mkdir bin build dist
+          docker run --rm -i --network none --read-only --cap-drop=ALL \
+            --security-opt=no-new-privileges --user "$(id -u):$(id -g)" \
+            --tmpfs /tmp:rw,exec,nosuid,nodev,size=2g,mode=1777 \
+            --tmpfs /var/tmp:rw,exec,nosuid,nodev,size=256m,mode=1777 \
+            -v "$RUNNER_TEMP/nps-home:/home/nps" -v "$PWD:/src:ro" \
+            -v "$PWD/bin:/src/bin" -v "$PWD/build:/src/build" -v "$PWD/dist:/src/dist" \
+            -e GOPROXY=off nps-check:ci /bin/sh -eu <<'VERIFY'
+          umask 022
+          make verify
+          mkdir "$HOME/first-bin" "$HOME/first-dist"
+          mv bin/* "$HOME/first-bin/"
+          mv dist/* "$HOME/first-dist/"
+          export GOCACHE="$HOME/second-cache"
+          make package-plesk package-linux
+          python3 tools/release.py --require-packages
+          cmp "$HOME/first-dist/SHA256SUMS" dist/SHA256SUMS
+          sha256sum -c dist/SHA256SUMS
+          VERIFY
+
+      - name: Match the artifact allowlist to all verified outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r path; do
+            test -s "$path" && test -f "$path" && test ! -L "$path" || exit 1
+          done <<< "$VERIFIED_PATHS"
+          diff -u <(sort <<< "$VERIFIED_PATHS") \
+            <({ cut -c67- dist/SHA256SUMS; printf '%s\n' dist/SHA256SUMS LICENSE THIRD_PARTY_NOTICES.txt; } | sort)
+
+      - name: Keep unsigned checks for protected main and version tags
+        if: >-
+          github.event_name == 'push' && github.event.repository.fork == false &&
+          github.ref_protected && (github.ref == 'refs/heads/main' || github.ref_type == 'tag')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nps-unsigned-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ env.VERIFIED_PATHS }}
+          if-no-files-found: error
+          include-hidden-files: false
+          retention-days: 7

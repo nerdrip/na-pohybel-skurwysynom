@@ -1,0 +1,49 @@
+name: Bug report
+description: Report a reproducible defect using synthetic data only.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Use the [private reporting form](https://github.com/nerdrip/na-pohybel-skurwysynom/security/advisories/new) for security issues.
+        Never include real logs, secrets, customer details, incident IDs, private addresses or screenshots of live systems.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Agent or sensor
+        - CLI
+        - Plesk extension
+        - Notifications or Hub
+        - Updates or packaging
+        - Documentation
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: NPS version or commit and test platform
+      placeholder: "NPS 0.1.0, AlmaLinux 8.10, systemd, disposable VM"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Minimal reproduction on synthetic data
+      description: Describe the local fixture, timing and steps. Keep all identifiers fictitious.
+    validations:
+      required: true
+  - type: textarea
+    id: outcomes
+    attributes:
+      label: Expected and observed results
+    validations:
+      required: true
+  - type: checkboxes
+    id: review
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked that this public report contains only synthetic data and no security disclosure.
+          required: true
