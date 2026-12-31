@@ -1,0 +1,1 @@
+{"v":1,"language":"pl","db_mib":1024,"sensors":{"ssh":"auto","exports":[],"exceptions":[],"ebpf":false},"hub":false,"fleet_aliases":false,"webhook":false,"smtp":false,"signed_rules":false,"reviewed_policy":false}

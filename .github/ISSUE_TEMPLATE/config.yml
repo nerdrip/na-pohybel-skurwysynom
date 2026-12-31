@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/nerdrip/na-pohybel-skurwysynom/security/advisories/new
+    about: Do not include security findings or sensitive data in a public issue.
+  - name: Administrator guide
+    url: https://github.com/nerdrip/na-pohybel-skurwysynom/blob/main/docs/RUN.md
+    about: Build, configure and test NPS in an isolated environment.

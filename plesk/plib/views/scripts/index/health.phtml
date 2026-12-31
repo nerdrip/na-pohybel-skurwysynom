@@ -1,0 +1,47 @@
+<?php foreach (['health'=>'sources','delivery'=>'channels'] as $section=>$field): ?>
+  <section id="nps-<?= $section ?>" data-panel data-current>
+    <h3><?= $nav[$section] ?></h3>
+    <?php if (!$data || !$data->$field): ?>
+      <p><?= $states['unknown'] ?></p>
+    <?php else: ?>
+      <div class="nps-card">
+      <?php foreach ($data->$field as $s): ?>
+        <div class="nps-line">
+          <div>
+            <b><?= $e($s->id) ?></b>
+            <?php if ($field === 'sources' && $s->detail !== ''): ?><p><?= $e($s->detail) ?></p><?php endif ?>
+            <small><?= $tr('Ostatni sukces','Last success') ?> <time><?= $utc($s->last_success) ?></time> ·
+            <?php if ($field === 'sources'): ?>
+              <?= $tr('Ostatnie zdarzenie','Last event') ?> <time><?= $utc($s->last_event) ?></time>
+              · <?= $tr('Utracone','Dropped') ?> <?= $s->dropped ?>
+            <?php else: ?>
+              <?= $tr('W kolejce','Pending') ?> <?= $s->pending ?>
+            <?php endif ?>
+            </small>
+          </div>
+          <span class="nps-badge <?= $s->status ?>"><?= $states[$s->status] ?></span>
+        </div>
+      <?php endforeach ?>
+      </div>
+      <p><?= $field === 'sources' ?
+        $tr('Próbkowanie może pominąć krótkie połączenia i ruch poza przestrzenią sieciową hosta.', 'Sampling can miss short connections and traffic outside the host network namespace.') :
+        $tr('Diagnostyka nie uruchamia wysyłek. Integracje zewnętrzne wymagają jawnej zgody poza panelem.', 'Viewing diagnostics sends nothing. External integrations require explicit approval outside the panel.') ?></p>
+    <?php endif ?>
+  </section>
+<?php endforeach ?>
+<section id="nps-updates" data-panel>
+  <h3><?= $nav['updates'] ?></h3>
+  <div class="nps-card">
+    <div class="nps-line">
+      <b><?= $tr('Rozszerzenie Plesk','Plesk extension') ?></b>
+      <span data-current><?= match ($data->updates ?? 'manual') {
+        'private' => $tr('Prywatny kanał stable · TUF','Private stable channel · TUF'),
+        'catalog' => $tr('Katalog Pleska','Plesk catalog'),
+        default => $tr('Aktualizacja ręczna','Manual update'),
+      } ?></span>
+    </div>
+    <div class="nps-line"><b><?= $tr('Agent Linux','Linux agent') ?></b><?= $tr('Pakiet systemowy RPM lub DEB','System package (RPM or DEB)') ?></div>
+    <div class="nps-line"><b><?= $tr('Reguły wykrywania','Detection rules') ?></b><?= $tr('Odrębna polityka hosta','Separate host policy') ?></div>
+  </div>
+  <p><?= $tr('Tryb zgłoszony przez agenta nie potwierdza instalacji aktualizacji. Bez zaufanych metadanych korzystaj z ręcznej aktualizacji sprawdzonego ZIP.', 'The mode reported by the agent does not confirm installation. Without trusted metadata use manual updates with a verified ZIP.') ?></p>
+</section>

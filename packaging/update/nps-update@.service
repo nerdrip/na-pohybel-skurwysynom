@@ -1,0 +1,22 @@
+[Unit]
+Description=NPS offline verification and narrow installer for %i
+Requires=nps-fetch@%i.service
+After=nps-fetch@%i.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/nps-update apply %i
+SyslogIdentifier=nps-update
+TimeoutStartSec=210s
+UMask=0077
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ReadOnlyPaths=/etc/nps-update /var/cache/nps-update
+InaccessiblePaths=-/etc/nps -/var/lib/nps
+MemoryMax=512M
