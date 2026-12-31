@@ -1,0 +1,1 @@
+{"v":1,"commit":"0011223344556677889900112233445566778899","author":"owner","reviewer":"reviewer","exceptions":[{"Owner":"admin","Reason":"planned access","Host":"node-a.example","Kind":"auth.success","Account":"root","Method":"password","CIDR":"192.0.2.9/32","From":1700000000,"Until":1700000060}]}

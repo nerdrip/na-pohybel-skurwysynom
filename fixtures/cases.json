@@ -1,0 +1,1655 @@
+[
+  {
+    "name": "first_login",
+    "input": {
+      "v": 1,
+      "events": [
+        {
+          "id": "E1",
+          "at": 0,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "auth.success",
+          "data": {
+            "account": "root",
+            "src": "192.0.2.9",
+            "method": "password",
+            "approved": false
+          }
+        }
+      ]
+    },
+    "expected": {
+      "hits": [
+        {
+          "host": "node-a.example",
+          "rule": "AUTH-01",
+          "severity": "high",
+          "at": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "linked_chain",
+    "input": {
+      "v": 1,
+      "events": [
+        {
+          "id": "E1",
+          "at": 0,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "auth.success",
+          "data": {
+            "account": "root",
+            "src": "192.0.2.9",
+            "method": "password",
+            "approved": false
+          }
+        },
+        {
+          "id": "E2",
+          "at": 30,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "binary.changed",
+          "data": {
+            "object": "demo-tool",
+            "before": "41db91085c53f81b107af02969805df48f695702708e3db9d98564f6d3288989",
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "approved": false
+          }
+        },
+        {
+          "id": "E3",
+          "at": 68,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "persistence.changed",
+          "data": {
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "approved": false
+          }
+        }
+      ]
+    },
+    "expected": {
+      "hits": [
+        {
+          "host": "node-a.example",
+          "rule": "AUTH-01",
+          "severity": "high",
+          "at": 0
+        },
+        {
+          "host": "node-a.example",
+          "rule": "FIM-01",
+          "severity": "high",
+          "at": 30
+        },
+        {
+          "host": "node-a.example",
+          "rule": "CORR-01",
+          "severity": "critical",
+          "at": 68
+        },
+        {
+          "host": "node-a.example",
+          "rule": "PERSIST-01",
+          "severity": "high",
+          "at": 68
+        }
+      ]
+    }
+  },
+  {
+    "name": "regular_and_duplicate",
+    "input": {
+      "v": 1,
+      "events": [
+        {
+          "id": "E1",
+          "at": 0,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "auth.success",
+          "data": {
+            "account": "root",
+            "src": "192.0.2.9",
+            "method": "password",
+            "approved": false
+          }
+        },
+        {
+          "id": "E1",
+          "at": 0,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "auth.success",
+          "data": {
+            "account": "root",
+            "src": "192.0.2.9",
+            "method": "password",
+            "approved": false
+          }
+        },
+        {
+          "id": "E3",
+          "at": 3590,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "auth.success",
+          "data": {
+            "account": "root",
+            "src": "192.0.2.9",
+            "method": "password",
+            "approved": false
+          }
+        },
+        {
+          "id": "E4",
+          "at": 7210,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "auth.success",
+          "data": {
+            "account": "root",
+            "src": "192.0.2.9",
+            "method": "password",
+            "approved": false
+          }
+        },
+        {
+          "id": "E5",
+          "at": 7350,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "auth.failure",
+          "data": {
+            "account": "root",
+            "src": "192.0.2.9",
+            "method": "password",
+            "approved": false
+          }
+        }
+      ]
+    },
+    "expected": {
+      "hits": [
+        {
+          "host": "node-a.example",
+          "rule": "AUTH-01",
+          "severity": "high",
+          "at": 0
+        },
+        {
+          "host": "node-a.example",
+          "rule": "AUTH-02",
+          "severity": "medium",
+          "at": 7210
+        }
+      ]
+    }
+  },
+  {
+    "name": "approved_and_failed",
+    "input": {
+      "v": 1,
+      "events": [
+        {
+          "id": "E1",
+          "at": 0,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "auth.success",
+          "data": {
+            "account": "root",
+            "src": "192.0.2.9",
+            "method": "password",
+            "approved": true
+          }
+        },
+        {
+          "id": "E2",
+          "at": 3,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "auth.failure",
+          "data": {
+            "account": "root",
+            "src": "192.0.2.9",
+            "method": "password",
+            "approved": false
+          }
+        },
+        {
+          "id": "E3",
+          "at": 5,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "binary.changed",
+          "data": {
+            "object": "demo-tool",
+            "before": "41db91085c53f81b107af02969805df48f695702708e3db9d98564f6d3288989",
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "approved": true
+          }
+        }
+      ]
+    },
+    "expected": {
+      "hits": []
+    }
+  },
+  {
+    "name": "exception_is_scoped",
+    "input": {
+      "v": 1,
+      "events": [
+        {
+          "id": "E1",
+          "at": 1,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "binary.changed",
+          "data": {
+            "object": "demo-tool",
+            "before": "41db91085c53f81b107af02969805df48f695702708e3db9d98564f6d3288989",
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "approved": true
+          }
+        },
+        {
+          "id": "E2",
+          "at": 3,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "persistence.changed",
+          "data": {
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "approved": false
+          }
+        }
+      ]
+    },
+    "expected": {
+      "hits": [
+        {
+          "host": "node-a.example",
+          "rule": "PERSIST-01",
+          "severity": "high",
+          "at": 3
+        }
+      ]
+    }
+  },
+  {
+    "name": "different_hosts",
+    "input": {
+      "v": 1,
+      "events": [
+        {
+          "id": "E1",
+          "at": 0,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "auth.success",
+          "data": {
+            "account": "root",
+            "src": "192.0.2.9",
+            "method": "password",
+            "approved": false
+          }
+        },
+        {
+          "id": "E2",
+          "at": 1,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "binary.changed",
+          "data": {
+            "object": "demo-tool",
+            "before": "41db91085c53f81b107af02969805df48f695702708e3db9d98564f6d3288989",
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "approved": false
+          }
+        },
+        {
+          "id": "E3",
+          "at": 2,
+          "host": "node-b.example",
+          "boot": "boot-1",
+          "kind": "persistence.changed",
+          "data": {
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "approved": false
+          }
+        }
+      ]
+    },
+    "expected": {
+      "hits": [
+        {
+          "host": "node-a.example",
+          "rule": "AUTH-01",
+          "severity": "high",
+          "at": 0
+        },
+        {
+          "host": "node-a.example",
+          "rule": "FIM-01",
+          "severity": "high",
+          "at": 1
+        },
+        {
+          "host": "node-b.example",
+          "rule": "PERSIST-01",
+          "severity": "high",
+          "at": 2
+        }
+      ]
+    }
+  },
+  {
+    "name": "outside_window",
+    "input": {
+      "v": 1,
+      "events": [
+        {
+          "id": "E1",
+          "at": 0,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "auth.success",
+          "data": {
+            "account": "root",
+            "src": "192.0.2.9",
+            "method": "password",
+            "approved": false
+          }
+        },
+        {
+          "id": "E2",
+          "at": 600,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "binary.changed",
+          "data": {
+            "object": "demo-tool",
+            "before": "41db91085c53f81b107af02969805df48f695702708e3db9d98564f6d3288989",
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "approved": false
+          }
+        },
+        {
+          "id": "E3",
+          "at": 601,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "persistence.changed",
+          "data": {
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "approved": false
+          }
+        }
+      ]
+    },
+    "expected": {
+      "hits": [
+        {
+          "host": "node-a.example",
+          "rule": "AUTH-01",
+          "severity": "high",
+          "at": 0
+        },
+        {
+          "host": "node-a.example",
+          "rule": "FIM-01",
+          "severity": "high",
+          "at": 600
+        },
+        {
+          "host": "node-a.example",
+          "rule": "PERSIST-01",
+          "severity": "high",
+          "at": 601
+        }
+      ]
+    }
+  },
+  {
+    "name": "pid_reuse",
+    "input": {
+      "v": 1,
+      "events": [
+        {
+          "id": "E1",
+          "at": 1,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.1",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E2",
+          "at": 2,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.2",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E3",
+          "at": 3,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.3",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E4",
+          "at": 4,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.4",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E5",
+          "at": 5,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.5",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E6",
+          "at": 6,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.6",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E7",
+          "at": 7,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.7",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E8",
+          "at": 8,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.8",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E9",
+          "at": 9,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.9",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E10",
+          "at": 10,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.10",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E11",
+          "at": 11,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.11",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E12",
+          "at": 12,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.12",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E13",
+          "at": 13,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.13",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E14",
+          "at": 14,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.14",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E15",
+          "at": 15,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.15",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E16",
+          "at": 16,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.16",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E17",
+          "at": 17,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.17",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E18",
+          "at": 18,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.18",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E19",
+          "at": 19,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.19",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E20",
+          "at": 20,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.1",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E21",
+          "at": 21,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 223,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.20",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E22",
+          "at": 22,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.20",
+            "port": 22,
+            "outbound": false
+          }
+        },
+        {
+          "id": "E23",
+          "at": 23,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "::ffff:198.51.100.1",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E24",
+          "at": 24,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.20",
+            "port": 443,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E25",
+          "at": 63,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.20",
+            "port": 22,
+            "outbound": true
+          }
+        }
+      ]
+    },
+    "expected": {
+      "hits": []
+    }
+  },
+  {
+    "name": "network_boundary",
+    "input": {
+      "v": 1,
+      "events": [
+        {
+          "id": "E1",
+          "at": 0,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "binary.changed",
+          "data": {
+            "object": "demo-tool",
+            "before": "41db91085c53f81b107af02969805df48f695702708e3db9d98564f6d3288989",
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "approved": false
+          }
+        },
+        {
+          "id": "E2",
+          "at": 1,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.1",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E3",
+          "at": 2,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.2",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E4",
+          "at": 3,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.3",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E5",
+          "at": 4,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.4",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E6",
+          "at": 5,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.5",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E7",
+          "at": 6,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.6",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E8",
+          "at": 7,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.7",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E9",
+          "at": 8,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.8",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E10",
+          "at": 9,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.9",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E11",
+          "at": 10,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.10",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E12",
+          "at": 11,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.11",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E13",
+          "at": 12,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.12",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E14",
+          "at": 13,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.13",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E15",
+          "at": 14,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.14",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E16",
+          "at": 15,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.15",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E17",
+          "at": 16,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.16",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E18",
+          "at": 17,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.17",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E19",
+          "at": 18,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.18",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E20",
+          "at": 19,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "198.51.100.19",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E21",
+          "at": 61,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "dst": "2001:db8::2",
+            "port": 22,
+            "outbound": true
+          }
+        }
+      ]
+    },
+    "expected": {
+      "hits": [
+        {
+          "host": "node-a.example",
+          "rule": "FIM-01",
+          "severity": "high",
+          "at": 0
+        },
+        {
+          "host": "node-a.example",
+          "rule": "CORR-02",
+          "severity": "critical",
+          "at": 61
+        },
+        {
+          "host": "node-a.example",
+          "rule": "NET-01",
+          "severity": "high",
+          "at": 61
+        }
+      ]
+    }
+  },
+  {
+    "name": "different_digest",
+    "input": {
+      "v": 1,
+      "events": [
+        {
+          "id": "E1",
+          "at": 0,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "binary.changed",
+          "data": {
+            "object": "demo-tool",
+            "before": "41db91085c53f81b107af02969805df48f695702708e3db9d98564f6d3288989",
+            "image": "d4ccb805422baddcecdaef310c3879e95500a6c69f1d1f0cefb06b715c6b3ec7",
+            "approved": false
+          }
+        },
+        {
+          "id": "E2",
+          "at": 1,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "dst": "198.51.100.1",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E3",
+          "at": 2,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "dst": "198.51.100.2",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E4",
+          "at": 3,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "dst": "198.51.100.3",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E5",
+          "at": 4,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "dst": "198.51.100.4",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E6",
+          "at": 5,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "dst": "198.51.100.5",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E7",
+          "at": 6,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "dst": "198.51.100.6",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E8",
+          "at": 7,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "dst": "198.51.100.7",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E9",
+          "at": 8,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "dst": "198.51.100.8",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E10",
+          "at": 9,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "dst": "198.51.100.9",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E11",
+          "at": 10,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "dst": "198.51.100.10",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E12",
+          "at": 11,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "dst": "198.51.100.11",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E13",
+          "at": 12,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "dst": "198.51.100.12",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E14",
+          "at": 13,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "dst": "198.51.100.13",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E15",
+          "at": 14,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "dst": "198.51.100.14",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E16",
+          "at": 15,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "dst": "198.51.100.15",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E17",
+          "at": 16,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "dst": "198.51.100.16",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E18",
+          "at": 17,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "dst": "198.51.100.17",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E19",
+          "at": 18,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "dst": "198.51.100.18",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E20",
+          "at": 19,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "dst": "198.51.100.19",
+            "port": 22,
+            "outbound": true
+          }
+        },
+        {
+          "id": "E21",
+          "at": 20,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "net.connect",
+          "data": {
+            "pid": 123,
+            "start_ticks": 222,
+            "image": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "dst": "198.51.100.20",
+            "port": 22,
+            "outbound": true
+          }
+        }
+      ]
+    },
+    "expected": {
+      "hits": [
+        {
+          "host": "node-a.example",
+          "rule": "FIM-01",
+          "severity": "high",
+          "at": 0
+        },
+        {
+          "host": "node-a.example",
+          "rule": "NET-01",
+          "severity": "high",
+          "at": 20
+        }
+      ]
+    }
+  },
+  {
+    "name": "healthy_stale_suspended",
+    "input": {
+      "v": 1,
+      "events": [
+        {
+          "id": "E1",
+          "at": 0,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "audit.state",
+          "data": {
+            "fresh": true,
+            "suspended": false,
+            "lost": 0,
+            "daemon_running": true
+          }
+        },
+        {
+          "id": "E2",
+          "at": 10,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "audit.state",
+          "data": {
+            "fresh": false,
+            "suspended": true,
+            "lost": 0,
+            "daemon_running": true
+          }
+        },
+        {
+          "id": "E3",
+          "at": 20,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "audit.state",
+          "data": {
+            "fresh": true,
+            "suspended": true,
+            "lost": 0,
+            "daemon_running": true
+          }
+        }
+      ]
+    },
+    "expected": {
+      "hits": [
+        {
+          "host": "node-a.example",
+          "rule": "HEALTH-01",
+          "severity": "high",
+          "at": 20
+        }
+      ]
+    }
+  },
+  {
+    "name": "heartbeat_replay",
+    "input": {
+      "v": 1,
+      "events": [
+        {
+          "id": "E1",
+          "at": 0,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "heartbeat",
+          "data": {
+            "seq": 10
+          }
+        },
+        {
+          "id": "E2",
+          "at": 179,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "tick",
+          "data": {}
+        },
+        {
+          "id": "E3",
+          "at": 179,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "heartbeat",
+          "data": {
+            "seq": 9
+          }
+        },
+        {
+          "id": "E4",
+          "at": 180,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "tick",
+          "data": {}
+        },
+        {
+          "id": "E5",
+          "at": 185,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "tick",
+          "data": {}
+        }
+      ]
+    },
+    "expected": {
+      "hits": [
+        {
+          "host": "node-a.example",
+          "rule": "HEALTH-02",
+          "severity": "critical",
+          "at": 180
+        }
+      ]
+    }
+  },
+  {
+    "name": "heartbeat_ok",
+    "input": {
+      "v": 1,
+      "events": [
+        {
+          "id": "E1",
+          "at": 0,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "heartbeat",
+          "data": {
+            "seq": 1
+          }
+        },
+        {
+          "id": "E2",
+          "at": 59,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "heartbeat",
+          "data": {
+            "seq": 2
+          }
+        },
+        {
+          "id": "E3",
+          "at": 120,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "heartbeat",
+          "data": {
+            "seq": 3
+          }
+        },
+        {
+          "id": "E4",
+          "at": 181,
+          "host": "node-a.example",
+          "boot": "boot-1",
+          "kind": "tick",
+          "data": {}
+        }
+      ]
+    },
+    "expected": {
+      "hits": []
+    }
+  }
+]

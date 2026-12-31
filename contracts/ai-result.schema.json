@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "evidence_ids", "hypotheses", "gaps", "next_checks"],
+  "properties": {
+    "summary": { "type": "string" },
+    "evidence_ids": { "type": "array", "items": { "type": "string" } },
+    "hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim", "evidence_ids"],
+        "properties": {
+          "claim": { "type": "string" },
+          "evidence_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["session_attribution", "initial_access", "telemetry_coverage", "file_provenance", "network_attribution", "authorization_context", "data_impact"]
+      }
+    },
+    "next_checks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["review_auth_timeline", "compare_trusted_package", "review_persistence", "review_egress", "verify_telemetry", "review_approved_changes"]
+      }
+    }
+  }
+}
