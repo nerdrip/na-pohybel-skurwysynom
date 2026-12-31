@@ -1,0 +1,25 @@
+[Unit]
+Description=NPS verified download for %i
+Wants=network-online.target
+After=network-online.target time-sync.target
+
+[Service]
+Type=oneshot
+User=nps-fetch
+Group=nps-fetch
+ExecStart=/usr/bin/nps-update fetch %i
+SyslogIdentifier=nps-update
+TimeoutStartSec=110s
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+ReadWritePaths=/var/cache/nps-update
+MemoryMax=256M

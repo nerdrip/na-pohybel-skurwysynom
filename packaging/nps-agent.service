@@ -1,0 +1,34 @@
+[Unit]
+Description=NPS local observation agent
+After=local-fs.target systemd-journald.service
+
+[Service]
+Type=simple
+User=nps
+Group=nps
+SupplementaryGroups=systemd-journal
+ExecStart=/usr/bin/nps-agent serve
+Restart=on-failure
+RestartSec=10
+UMask=0077
+RuntimeDirectory=nps
+RuntimeDirectoryMode=0711
+RuntimeDirectoryPreserve=yes
+StateDirectory=nps
+StateDirectoryMode=0700
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+MemoryMax=256M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

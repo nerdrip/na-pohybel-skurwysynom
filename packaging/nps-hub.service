@@ -1,0 +1,32 @@
+[Unit]
+Description=NPS independent event and heartbeat receiver
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/nps-hub/hub.json
+
+[Service]
+Type=simple
+User=nps-hub
+Group=nps-hub
+ExecStart=/usr/bin/nps-hub serve
+Restart=on-failure
+RestartSec=10
+UMask=0077
+StateDirectory=nps-hub
+StateDirectoryMode=0700
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+MemoryMax=256M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target
