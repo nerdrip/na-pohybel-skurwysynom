@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module>
+  <id>nps</id>
+  <name>NPS</name>
+  <description>Monitor Linux security incidents, source health and notification delivery.</description>
+  <description xml:lang="pl-PL">Sprawdzaj incydenty w Linuksie, stan źródeł i dostarczanie powiadomień.</description>
+  <category>security</category>
+  <version>0.1.0</version>
+  <release>1</release>
+  <vendor>NPS</vendor>
+  <plesk_min_version>18.0.70</plesk_min_version>
+  <os>unix</os>
+</module>

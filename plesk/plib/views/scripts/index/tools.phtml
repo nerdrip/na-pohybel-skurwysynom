@@ -1,0 +1,85 @@
+<?php
+$groups = [
+    'linux'=>'Linux', 'runtime'=>$tr('Kontenery','Containers'), 'sensors'=>$nav['health'],
+    'hosting'=>'Hosting / Plesk', 'analysis'=>$tr('Analiza AI','AI analysis'),
+    'notify'=>$tr('Powiadomienia i SIEM','Notifications and SIEM'),
+    'metrics'=>$tr('Metryki','Metrics'), 'backup'=>$tr('Kopie','Backup'),
+    'intelligence'=>$tr('Źródła informacji','Intelligence'), 'posture'=>$tr('Ochrona i aktualizacje','Posture and updates'),
+];
+$terms = [
+    'explicit consent'=>'wymagana zgoda', 'metadata only'=>'tylko metadane',
+    'read-only source or configured route'=>'odczyt źródła lub wskazana trasa',
+    'explicit read-only export'=>'odczyt wskazanego eksportu',
+    'none'=>'brak', 'base'=>'podstawowy', 'offline'=>'odłączony', 'partial'=>'częściowe',
+    'one primary SSH source'=>'jedno główne źródło SSH', 'one primary MTA'=>'jeden główny MTA',
+    'runtime evidence'=>'zbieżne dane o procesach', 'WAF event ID'=>'ID zdarzenia WAF',
+    'container identity'=>'tożsamość kontenera',
+];
+// Prefer current agent rows. Fill missing entries with static registry metadata only.
+$tools = array_column($data->tools ?? [], null, 'id');
+$catalog = $tools + array_map(static fn($v)=>(object)$v, array_column($this->npsCatalog, null, 'id'));
+ksort($catalog, SORT_STRING);
+$filters = [
+    'group'=>[$tr('Funkcja','Function'), $groups],
+    'stage'=>[$tr('Etap','Stage'), ['P0'=>'P0', 'P1'=>'P1', 'P2'=>'P2']],
+    'status'=>[$tr('Stan','Status'), array_intersect_key($states, array_flip(['hint','manual','not_observed','unverified','unknown']))],
+    'adapter'=>['Adapter',array_intersect_key($states, array_flip(['active','inactive','partial','unavailable','unknown']))],
+];
+?>
+<section id="nps-tools" data-panel>
+  <h3><?= $tr('Katalog integracji','Integration catalog') ?></h3>
+  <p><?= $tr('Etap określa plan rozwoju. Ślad instalacji nie potwierdza odczytu. Integracje zewnętrzne wymagają zgody administratora.', 'Stages indicate the roadmap. An installation hint does not confirm data access. External integrations require administrator approval.') ?></p>
+  <?php if ($tools): ?>
+    <p data-current><?= $tr('Aktywne adaptery','Active adapters') ?>
+      <b><?= count(array_filter($tools, static fn($t)=>$t->adapter === 'active')) ?> / <?= count($catalog) ?></b>
+    </p>
+  <?php else: ?>
+    <p><?= $tr('Dostępny tylko katalog bez pomiarów agenta.', 'Only the catalog is available. Agent readings are missing.') ?></p>
+  <?php endif ?>
+  <div class="nps-filters" data-filter hidden>
+    <label><?= $tr('Nazwa','Name') ?><input type="search" data-field="search" maxlength="64" autocomplete="off"></label>
+    <?php foreach ($filters as $field=>[$label,$choices]): ?>
+      <label><?= $label ?>
+        <select data-field="<?= $field ?>">
+          <option value=""><?= $tr('Wszystkie','All') ?></option>
+          <?php foreach ($choices as $key=>$name): ?>
+            <option value="<?= $key ?>"><?= $name ?></option>
+          <?php endforeach ?>
+        </select>
+      </label>
+    <?php endforeach ?>
+  </div>
+  <small aria-live="polite"><?= $tr('Wyniki','Results') ?> <b data-count><?= count($catalog) ?></b> / <?= count($catalog) ?></small>
+  <p hidden data-empty><?= $tr('Brak wyników. Zmień filtr.', 'No results. Try a different filter.') ?></p>
+  <div class="nps-catalog" <?= $tools ? 'data-current' : '' ?>>
+  <?php foreach ($catalog as $t):
+      $group = $e($groups[$t->group] ?? $t->group);
+      $presence = $t->status ?? 'unknown';
+      $adapter = $t->adapter ?? 'unknown';
+  ?>
+    <article class="nps-card" data-row data-group="<?= $e($t->group) ?>" data-stage="<?= $e($t->stage) ?>"
+        data-status="<?= $presence ?>" data-adapter="<?= $adapter ?>" data-search="<?= $e($t->id) ?> <?= $group ?>">
+      <small><?= $group ?> · <?= $e($t->stage) ?></small>
+      <h4><?= $e($t->id) ?></h4>
+      <span class="nps-badge"><?= $states[$presence] ?></span>
+      <p>Adapter · <b><?= $states[$adapter] ?></b></p>
+      <?php if (isset($t->status)): ?>
+        <?php if ($adapter === 'unavailable'): ?>
+          <small><?= $tr('Adapter planowany. Brak odczytu w tym profilu.', 'Planned adapter. No readings in this profile.') ?></small>
+        <?php endif ?>
+        <dl>
+          <?php foreach ([
+            $tr('Pokrycie','Coverage')=>$t->coverage,
+            $tr('Dostęp','Access')=>$t->access,
+            $tr('Profil','Profile')=>$t->profile,
+            $tr('Konflikt','Conflict')=>$t->conflict,
+            $tr('Ostatni sukces','Last success')=>$utc($t->last_success),
+          ] as $label=>$value): ?>
+            <dt><?= $label ?></dt><dd><?= $value !== '' ? $e($pl ? ($terms[$value] ?? $value) : $value) : '—' ?></dd>
+          <?php endforeach ?>
+        </dl>
+      <?php endif ?>
+    </article>
+  <?php endforeach ?>
+  </div>
+</section>
