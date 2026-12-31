@@ -12,3 +12,4 @@
 *.php text eol=lf
 *.phtml text eol=lf
 *.py text eol=lf
+/THIRD_PARTY_NOTICES.txt -text -diff
